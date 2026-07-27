@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stack Master - Mobile Game</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: 'Trebuchet MS', sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:
+    radial-gradient(circle at 20% 20%, #3b82f6 0%, transparent 20%),
+    radial-gradient(circle at 80% 30%, #8b5cf6 0%, transparent 22%),
+    radial-gradient(circle at 50% 80%, #06b6d4 0%, transparent 18%),
+    linear-gradient(180deg,#0b1020,#111827 45%,#0f172a);
+  overflow:hidden;
+  padding:12px;
+  color:white;
+}
+
+.game{
+  width:100%;
+  max-width:430px;
+  background:rgba(15,23,42,.88);
+  border:2px solid rgba(255,255,255,.08);
+  border-radius:28px;
+  padding:18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45);
+  position:relative;
+}
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+
+.title{
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:1px;
+  text-shadow:0 0 12px rgba(255,255,255,.25);
+}
+
+.badge{
+  background:#111827;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;
+  padding:8px 12px;
+  font-weight:800;
+}
+
+.row{
+  display:flex;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.card{
+  flex:1;
+  background:#111827;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;
+  padding:12px;
+  text-align:center;
+}
+
+.label{
+  font-size:12px;
+  color:#cbd5e1;
+  margin-bottom:6px;
+}
+
+.value{
+  font-size:24px;
+  font-weight:900;
+}
+
+.hearts{
+  font-size:22px;
+  letter-spacing:2px;
+}
+
+.progressWrap{
+  background:#0b1220;
+  border-radius:999px;
+  height:16px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);
+  margin-bottom:14px;
+}
+
+.progress{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);
+  transition:width .35s ease;
+}
+
+.towerArea{
+  position:relative;
+  height:420px;
+  border-radius:24px;
+  background:linear-gradient(180deg,#0b1220,#111827);
+  border:2px solid rgba(255,255,255,.08);
+  overflow:hidden;
+}
+
+.floor{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:12px;
+  height:16px;
+  border-radius:12px;
+  background:linear-gradient(180deg,#64748b,#334155);
+  box-shadow:0 8px 18px rgba(0,0,0,.45);
+}
+
+.stack{
+  position:absolute;
+  left:50%;
+  bottom:28px;
+  transform:translateX(-50%);
+  width:78%;
+  display:flex;
+  flex-direction:column-reverse;
+  align-items:center;
+}
+
+.box{
+  width:100%;
+  height:48px;
+  margin:5px 0;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  color:white;
+  position:relative;
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.28),
+    0 10px 18px rgba(0,0,0,.35);
+  animation:drop .45s cubic-bezier(.2,.9,.25,1.15);
+}
+
+.box::before{
+  content:'';
+  position:absolute;
+  top:6px;
+  left:10px;
+  width:28px;
+  height:8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.28);
+}
+
+@keyframes drop{
+  0%{
+    transform:translateY(-220px) scale(.75);
+    opacity:0;
+  }
+  70%{
+    transform:translateY(8px) scale(1.03);
+    opacity:1;
+  }
+  100%{
+    transform:translateY(0) scale(1);
+  }
+}
+
+.pop{
+  animation:pop .4s ease forwards;
+}
+
+@keyframes pop{
+  to{
+    transform:translateY(-120px) rotate(12deg) scale(.7);
+    opacity:0;
+  }
+}
+
+.controls{
+  display:flex;
+  gap:14px;
+  margin-top:16px;
+}
+
+button{
+  flex:1;
+  border:none;
+  border-radius:18px;
+  padding:16px;
+  font-size:20px;
+  font-weight:900;
+  cursor:pointer;
+  color:white;
+  transition:transform .12s ease, filter .2s ease;
+}
+
+button:active{
+  transform:scale(.96);
+}
+
+.push{
+  background:linear-gradient(180deg,#22c55e,#15803d);
+  box-shadow:0 10px 22px rgba(34,197,94,.35);
+}
+
+.popbtn{
+  background:linear-gradient(180deg,#ef4444,#991b1b);
+  box-shadow:0 10px 22px rgba(239,68,68,.35);
+}
+
+.message{
+  margin-top:14px;
+  text-align:center;
+  font-weight:900;
+  min-height:28px;
+  font-size:18px;
+}
+
+.flash{
+  position:absolute;
+  inset:0;
+  background:rgba(239,68,68,.18);
+  opacity:0;
+  pointer-events:none;
+}
+
+.flash.show{
+  animation:flash .35s ease;
+}
+
+@keyframes flash{
+  0%{opacity:0;}
+  30%{opacity:1;}
+  100%{opacity:0;}
+}
+
+@media (max-width:480px){
+  .game{
+    padding:14px;
+    border-radius:24px;
+  }
+
+  .title{
+    font-size:24px;
+  }
+
+  .towerArea{
+    height:360px;
+  }
+
+  .box{
+    height:44px;
+  }
+
+  button{
+    font-size:18px;
+    padding:14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game" id="game">
+
+  <div class="top">
+    <div class="title">🎮 STACK MASTER</div>
+    <div class="badge">Level 1</div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="label">⭐ SCORE</div>
+      <div class="value" id="score">0</div>
+    </div>
+    <div class="card">
+      <div class="label">❤️ LIVES</div>
+      <div class="hearts" id="hearts">❤️❤️❤️</div>
+    </div>
+  </div>
+
+  <div class="progressWrap">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="towerArea" id="towerArea">
+    <div class="flash" id="flash"></div>
+
+    <div class="stack" id="stack"></div>
+
+    <div class="floor"></div>
+  </div>
+
+  <div class="controls">
+    <button class="push" onclick="pushBox()">⬇ PUSH</button>
+    <button class="popbtn" onclick="popBox()">⬆ POP</button>
+  </div>
+
+  <div class="message" id="msg">Ready to play!</div>
+
+</div>
+
+<script>
+const stack = document.getElementById('stack');
+const msg = document.getElementById('msg');
+const scoreEl = document.getElementById('score');
+const heartsEl = document.getElementById('hearts');
+const progress = document.getElementById('progress');
+const flash = document.getElementById('flash');
+const towerArea = document.getElementById('towerArea');
+
+const MAX = 8;
+let value = 1;
+let score = 0;
+let lives = 3;
+
+const colors = [
+  ['#60a5fa','#2563eb'],
+  ['#f472b6','#db2777'],
+  ['#f59e0b','#d97706'],
+  ['#34d399','#059669'],
+  ['#a78bfa','#7c3aed'],
+  ['#22d3ee','#0891b2']
+];
+
+function updateUI(){
+  scoreEl.textContent = score;
+  heartsEl.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+  progress.style.width = (stack.children.length / MAX) * 100 + '%';
+}
+
+function shake(){
+  towerArea.animate([
+    { transform:'translateX(-6px)' },
+    { transform:'translateX(6px)' },
+    { transform:'translateX(-4px)' },
+    { transform:'translateX(4px)' },
+    { transform:'translateX(0)' }
+  ], { duration:320 });
+}
+
+function warning(text){
+  msg.textContent = text;
+  msg.style.color = '#fecaca';
+  flash.classList.add('show');
+  setTimeout(()=>flash.classList.remove('show'), 350);
+  shake();
+  lives--;
+  updateUI();
+  if(lives <= 0){
+    setTimeout(gameOver, 120);
+  }
+}
+
+function pushBox(){
+  if(lives <= 0) return;
+
+  if(stack.children.length >= MAX){
+    score = Math.max(0, score - 20);
+    updateUI();
+    warning('💥 OVERFLOW! Tower is full!');
+    return;
+  }
+
+  const [c1, c2] = colors[Math.floor(Math.random() * colors.length)];
+
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.style.background = `linear-gradient(180deg, ${c1}, ${c2})`;
+  box.innerHTML = `📦 BOX ${value++}`;
+
+  stack.appendChild(box);
+
+  score += 10;
+  msg.textContent = '✨ Perfect Push!';
+  msg.style.color = '#86efac';
+
+  if(stack.children.length === MAX){
+    msg.textContent = '🏆 Tower Completed!';
+    msg.style.color = '#fde68a';
+  }
+
+  updateUI();
+}
+
+function popBox(){
+  if(lives <= 0) return;
+
+  if(stack.children.length === 0){
+    score = Math.max(0, score - 20);
+    updateUI();
+    warning('⚠ UNDERFLOW! Tower is empty!');
+    return;
+  }
+
+  const top = stack.lastElementChild;
+  top.classList.add('pop');
+
+  setTimeout(()=>{
+    top.remove();
+    updateUI();
+  }, 360);
+
+  score += 5;
+  msg.textContent = '🗑 Clean Pop!';
+  msg.style.color = '#fcd34d';
+
+  updateUI();
+}
+
+function gameOver(){
+  msg.textContent = '☠ GAME OVER - Refresh to play again';
+  msg.style.color = '#fca5a5';
+
+  document.querySelector('.push').disabled = true;
+  document.querySelector('.popbtn').disabled = true;
+
+  document.querySelectorAll('button').forEach(btn=>{
+    btn.style.opacity = .5;
+    btn.style.cursor = 'not-allowed';
+  });
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
